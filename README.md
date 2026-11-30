@@ -4,7 +4,7 @@ A tiny browser game hidden inside a real HTTP 404 page, built for the haX.baby H
 
 ## The story
 
-You follow a link into an old disk archive and the file isn't there. The page starts as a retro "FILE NOT FOUND" terminal. It glitches, and you land in a restoration tool: 20 nostalgic computer pictures (old PCs, consoles, a floppy disk) each have a tall black hole where part of the image used to be. Cubes of the missing picture fall from above. Steer each one into its highlighted spot to restore the image.
+You follow a link into an old disk archive and the file isn't there. The page starts as a retro "FILE NOT FOUND" terminal. After a few seconds it glitches by itself (no key or tap needed; Enter or a tap skips ahead), and you land in a restoration tool: 20 nostalgic computer pictures (old PCs, consoles, a floppy disk) each have a tall black hole where part of the image used to be. Cubes of the missing picture fall from above. Steer each one into its highlighted spot to restore the image.
 
 The page never pretends the URL exists. The first screen says plainly that the page could not be found, shows the exact URL that was requested, explains that the URL may be wrong or the page may have moved, and offers GO BACK and HOMEPAGE buttons. Those links stay on screen during the game, and the server answers with a real `404` status.
 

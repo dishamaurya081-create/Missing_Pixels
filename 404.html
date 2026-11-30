@@ -66,6 +66,8 @@
   #conout div { overflow-wrap: anywhere; }
   #conform { display: flex; align-items: baseline; gap: 0.5rem; margin: 0; }
   #conin { flex: 1; min-width: 0; background: transparent; border: 0; outline: 0; padding: 0; color: var(--green); font: inherit; text-transform: uppercase; caret-color: var(--green); text-shadow: inherit; }
+  .foot { font-size: 0.8em; }
+  .fnote { font-size: 0.78em; line-height: 1.1; }
   .fl, .fr { display: flex; flex-wrap: wrap; gap: 0 1rem; }
   .foot a, .foot .rbtn { padding: 0.15rem 0; }
   #stage { height: 100%; padding: 1.5rem; display: flex; flex-direction: column; max-width: 60rem; margin: 0 auto; }
@@ -102,7 +104,7 @@
 
 <main class="wrap" id="term">
   <h1 class="sr">404 - Page not found</h1>
-  <p class="sr">The page you requested could not be found. The URL may be incorrect or the page may have moved. Use the Go back or Homepage links, or press Enter or tap the screen to play a short game.</p>
+  <p class="sr">The page you requested could not be found. The URL may be incorrect or the page may have moved. A short game starts automatically. Use the Go back or Homepage links at any time, or press Enter or tap the screen to skip ahead.</p>
   <div class="big" aria-hidden="true">404</div>
   <div id="lines"></div>
 </main>
@@ -240,7 +242,7 @@
   ['keydown', 'pointerdown', 'touchstart', 'click'].forEach(function (ev) { window.addEventListener(ev, Sfx.init, true); });
   document.addEventListener('visibilitychange', function () { if (document.hidden) Sfx.suspend(); else Sfx.resume(); });
 
-  var HELP_READ_MS = 9000; // time to read the terminal help before the glitch starts (Enter skips it)
+  var HELP_READ_MS = 600; // time to read the terminal help before the glitch starts (Enter skips it)
 
   /* ---- EDIT THESE FOR YOUR SITE ---- */
   var SITE_LINKS = [
@@ -320,10 +322,10 @@
     { t: '> LOAD ' + reqPath(), c: '' },
     { t: 'ERROR 404: FILE NOT FOUND', c: 'err' },
     { t: '> SEARCHING DISK...', c: '' },
-    { t: '> THE PAGE YOU REQUESTED COULD NOT BE FOUND.', c: '', ms: 5 },
-    { t: '> REQUESTED URL: ' + fullPath(), c: 'url', ms: 5 },
-    { t: '> THE URL MAY BE INCORRECT, OR THE PAGE MAY HAVE MOVED.', c: '', ms: 5 },
-    { t: '> GO BACK TO THE PREVIOUS PAGE, OR RETURN HOME.', c: '', ms: 5 }
+    { t: '> THE PAGE YOU REQUESTED COULD NOT BE FOUND.', c: '', ms: 3 },
+    { t: '> REQUESTED URL: ' + fullPath(), c: 'url', ms: 3 },
+    { t: '> THE URL MAY BE INCORRECT, OR THE PAGE MAY HAVE MOVED.', c: '', ms: 3 },
+    { t: '> GO BACK TO THE PREVIOUS PAGE, OR RETURN HOME.', c: '', ms: 3 }
   ];
 
   function addLine(l) {
@@ -378,7 +380,7 @@
     h = addLine({ c: '' }); h.appendChild(document.createTextNode('> '));
     b = document.createElement('a'); b.href = '/'; b.className = 'pbtn'; b.setAttribute('data-nav', 'back'); b.textContent = '[B] GO BACK'; h.appendChild(b);
     SITE_LINKS.forEach(function (l) { var x = document.createElement('a'); x.href = l.u; x.className = 'pbtn'; x.textContent = '[' + l.k + '] ' + l.t; h.appendChild(x); });
-    hint = addLine({ c: 'dim' }); hint.textContent = '> PRESS ENTER OR TAP THE SCREEN TO PLAY MISSING_PIXEL.EXE';
+    hint = addLine({ c: 'dim' }); hint.textContent = '> LAUNCHING MISSING_PIXEL.EXE ... (ENTER OR TAP TO SKIP)';
     code = await checkStatus();
     if (code === 404) { res.className = 'ok'; res.textContent = '404 OK'; }
     else if (code === null) { res.className = 'dim'; res.textContent = 'UNKNOWN (OPENED LOCALLY)'; }
@@ -399,10 +401,10 @@
   async function typeLines() {
     for (var i = 0; i < lines.length; i++) {
       var d = addLine(lines[i]);
-      for (var j = 0; j < lines[i].t.length; j++) { d.textContent += lines[i].t[j]; if (j % 3 === 0) Sfx.key(); await sleep(lines[i].ms || 14); }
-      await sleep(lines[i].ms ? 40 : 80);
+      for (var j = 0; j < lines[i].t.length; j++) { d.textContent += lines[i].t[j]; if (j % 3 === 0) Sfx.key(); await sleep(lines[i].ms || 8); }
+      await sleep(lines[i].ms ? 30 : 50);
     }
-    await helpBlock();
+    helpBlock();   // status check runs in the background; it never delays the glitch
     var last = document.createElement('div');
     last.innerHTML = '&gt; <span class="cur"></span>';
     out.appendChild(last);
@@ -623,9 +625,10 @@
       '<div class="lp-hud" style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 1rem"><span class="lp-name" style="color:#ffff55"></span><span class="lp-score" style="color:#55ffff"></span><span class="lp-miss" style="color:#ff55ff"></span></div>' +
       '<div class="lp-box" style="position:relative;flex:none">' +
         '<canvas class="lp-cv" style="display:block;touch-action:none;outline:2px solid #55ffff"></canvas>' +
-        '<div class="lp-ov" style="position:absolute;top:0;left:0;right:0;bottom:0;background:rgba(11,15,58,.9);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.5em;text-align:center;padding:1em;cursor:pointer"></div>' +
       '</div>' +
-      '<canvas class="lp-pg" style="display:block;max-width:100%"></canvas>';
+      '<canvas class="lp-pg" style="display:block;max-width:100%"></canvas>' +
+      '<div class="lp-ov" style="position:absolute;top:0;left:0;right:0;bottom:0;z-index:1;background:#0b0f3a;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:.4em;text-align:center;padding:.6em 1em;cursor:pointer;overflow:auto"></div>';
+    root.style.position = 'relative';
     var hud = root.querySelector('.lp-hud'), nameEl = root.querySelector('.lp-name'), missEl = root.querySelector('.lp-miss'), scoreEl = root.querySelector('.lp-score');
     var box = root.querySelector('.lp-box'), cv = root.querySelector('.lp-cv'), ov = root.querySelector('.lp-ov'), pg = root.querySelector('.lp-pg');
     var g = cv.getContext('2d'), pgx = pg.getContext('2d');
@@ -634,13 +637,24 @@
     function rnd(n) { return Math.floor(Math.random() * n); }
     function clampCol(c) { return Math.max(0, Math.min(COLS - 1, c)); }
 
+    // shrink the overlay text until it fits, so it can never run into the HUD or the progress bar
+    function fitOv() {
+      if (ov.style.display === 'none') return;
+      var fs = Math.max(14, Math.min(24, root.clientWidth / 40));
+      ov.style.fontSize = fs + 'px';
+      while (ov.scrollHeight > ov.clientHeight + 1 && fs > 11) { fs--; ov.style.fontSize = fs + 'px'; }
+    }
     function layout() {
-      var w = root.clientWidth - 24, h = root.clientHeight - hud.offsetHeight - pg.offsetHeight - 76;
-      s = Math.max(0.2, Math.min(w / CW, h / CHT));
-      cv.width = Math.floor(CW * s); cv.height = Math.floor(CHT * s);
-      box.style.width = cv.width + 'px'; box.style.height = cv.height + 'px';
-      hud.style.width = cv.width + 'px';
-      ov.style.fontSize = Math.max(13, Math.min(24, cv.width / 14)) + 'px';
+      var w = root.clientWidth - 24, h, pass;
+      for (pass = 0; pass < 2; pass++) {   // second pass re-measures the HUD after it has been narrowed (it may wrap)
+        h = root.clientHeight - hud.offsetHeight - pg.offsetHeight - 76;
+        s = Math.max(0.2, Math.min(w / CW, h / CHT));
+        cv.width = Math.floor(CW * s); cv.height = Math.floor(CHT * s);
+        box.style.width = cv.width + 'px'; box.style.height = cv.height + 'px';
+        hud.style.width = cv.width + 'px';
+        hud.style.fontSize = Math.max(13, Math.min(24, cv.width / 24)) + 'px';
+      }
+      fitOv();
     }
 
     function drawProg() {
@@ -724,7 +738,7 @@
       }
     }
 
-    function overlay(html) { ov.innerHTML = html; ov.style.display = 'flex'; }
+    function overlay(html) { ov.innerHTML = html; ov.style.display = 'flex'; fitOv(); }
     function showReady() {
       state = 'ready';
       overlay(
