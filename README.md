@@ -6,7 +6,7 @@ A tiny browser game hidden inside a real HTTP 404 page, built for the haX.baby H
 
 You follow a link into an old disk archive and the file isn't there. The page starts as a retro "FILE NOT FOUND" terminal. It glitches, and you land in a restoration tool: 20 nostalgic computer pictures (old PCs, consoles, a floppy disk) each have a tall black hole where part of the image used to be. Cubes of the missing picture fall from above. Steer each one into its highlighted spot to restore the image.
 
-The page never pretends the URL exists. The 404 message stays on screen, a link home is always visible, and the server answers with a real `404` status.
+The page never pretends the URL exists. The first screen says plainly that the page could not be found, shows the exact URL that was requested, explains that the URL may be wrong or the page may have moved, and offers GO BACK and HOMEPAGE buttons. Those links stay on screen during the game, and the server answers with a real `404` status.
 
 ## How to play
 
@@ -16,7 +16,12 @@ The page never pretends the URL exists. The 404 message stays on screen, a link 
 - Put a cube in the highlighted column to score. A wrong column breaks the cube and counts as a miss; the same cube comes back.
 - Every 5 correct cubes in a row raises the multiplier (up to x5). A miss resets the streak.
 - Best score and best streak are saved in your browser (localStorage).
-- H: go to the homepage. R or the REPLAY button: start over.
+- M or the SOUND button: mute / unmute (saved in your browser). Sound starts after your first key press or tap, as browsers require.
+- B or [B] GO BACK: previous page (the homepage if there is no usable previous page). H or [H] HOME: homepage.
+- R or [R] RESTART: start over with new random pictures (no page reload during a game).
+- ? or [?] HELP: opens the HELP.TXT panel (goals, controls, sound, navigation). Esc closes it.
+- C or [C] COMMAND: optional command line. Commands: `HELP`, `HOME`, `BACK`, `RESTART` (also `SOUND`, `EXIT`). Unknown commands get an error message.
+- The game pauses while the help panel or command line is open.
 
 Picture order and the position and width of the black well are random every run.
 
@@ -53,9 +58,20 @@ curl -i https://YOUR-DOMAIN/
 
 The first two should show `HTTP/2 404` with the game's HTML; `/` should show `200`. The 404 page also re-requests its own URL and prints `> HTTP STATUS: 404 OK` in the terminal text (or a SOFT 404 warning if a server ever answers 200).
 
+## Navigation and help
+
+- GO BACK calls `history.back()` when the visitor arrived through a link (a referrer exists) or has several history entries, and otherwise goes to `/`. If nothing happens within 0.8 s it also falls back to `/`. The links are real `<a href="/">` elements, so they work without the script.
+- The requested URL is read from `location.pathname` and `location.search` and inserted as plain text.
+- Nothing redirects: the missing URL stays in the address bar and the server still answers `404`.
+
+## Sound
+
+All sound effects are synthesized live with the Web Audio API (oscillators and filtered noise), so there are no audio files to load and nothing extra to deploy. Effects: terminal typing ticks, glitch/static swell, boot chime, start jingle, steer blips, a landing thunk whose pitch climbs with your streak, a multiplier level-up arpeggio, a crumble on a miss, picture-restored fanfare, static between pictures, and a final victory jingle. The `Sfx` object near the top of the script in `404.html` holds them all, so they are easy to tweak.
+
 ## Technologies
 
 - Plain HTML, CSS and JavaScript, one file per page, no framework or backend
+- Web Audio API for synthesized sound effects (no audio files)
 - HTML canvas for the glitch effect, the game and the homepage pixel art
 - VT323 font from Google Fonts, with a monospace fallback
 - All 20 game pictures are embedded in `404.html` as PNG data URIs, so no asset paths can break on nested URLs
